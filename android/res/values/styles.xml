@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 첫 화면이 뜨기 전에도 밤하늘 바탕이 보이도록 창 바탕색을 맞춘다 -->
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:statusBarColor">@color/night</item>
+        <item name="android:navigationBarColor">@color/night</item>
+        <item name="android:colorAccent">@color/indigo</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
