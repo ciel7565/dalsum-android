@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">달숨</string>
+    <string name="ch_play">재생 중</string>
+    <string name="ch_play_desc">명상과 소리가 흐르는 동안 조작 버튼을 보여 줍니다</string>
+    <string name="ch_remind">명상 알림</string>
+    <string name="ch_remind_desc">정해 둔 시각에 조용히 알려 드립니다</string>
+    <string name="act_pause">잠시 멈춤</string>
+    <string name="act_play">이어서</string>
+    <string name="act_stop">끄기</string>
+    <string name="export_ok">백업 파일을 저장했어요</string>
+    <string name="export_fail">저장하지 못했어요</string>
+    <string name="webview_missing">화면을 그리는 데 필요한 ‘Android 시스템 WebView’를 지금은 쓸 수 없어요.\n\nPlay 스토어에서 ‘Android 시스템 WebView’(또는 Chrome)를 업데이트하거나 다시 켠 뒤, 달숨을 다시 열어 주세요.</string>
+</resources>
