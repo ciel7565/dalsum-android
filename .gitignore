@@ -1,0 +1,10 @@
+node_modules/
+build/
+dist/
+*.apk
+*.aab
+.DS_Store
+# 개인용 서명 키: 공개 저장소에 올리지 않는다
+android/signing/
+*.keystore
+*.jks
