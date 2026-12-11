@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 알림 줄에 뜨는 작은 초승달: 반지름 9짜리 원에서 오른쪽 위를 반지름 7짜리 원으로 베어 냈다 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFF" android:pathData="M12,3A9,9 0 1,0 21,12A7,7 0 0,1 12,3z" />
+</vector>
