@@ -28,7 +28,7 @@ done
 [ -f "$SRC/dist/www/index.html" ] || { echo "dist/www 가 없습니다. 먼저 'node tools/build.mjs' 를 실행하세요." >&2; exit 1; }
 
 OUT="${OUT_DIR:-$ROOT/build/aab-$(date +%Y%m%d-%H%M%S)}"
-AAB_OUT="${1:-$ROOT/build/dalsum-1.2.0.aab}"
+AAB_OUT="${1:-$ROOT/build/dalsum-1.3.0.aab}"
 [ -e "$OUT" ] && { echo "OUT exists: $OUT (다른 이름을 주세요)" >&2; exit 1; }
 mkdir -p "$OUT/gen" "$OUT/cls" "$OUT/dex" "$OUT/assets" "$OUT/stage" "$(dirname "$AAB_OUT")"
 cp -r "$SRC/dist/www" "$OUT/assets/www"
