@@ -6,9 +6,9 @@ iOS 코드는 [dalsum-ios](https://github.com/ciel7565/dalsum-ios) 리포에 있
 ## 버전
 
 - 패키지: `app.dalsum`
-- 버전: **1.2.0** (versionCode **3**)
+- 버전: **1.3.0** (versionCode **5**)
 - minSdk **26** (Android 8.0) · targetSdk **36**
-- 권한: 알림(`POST_NOTIFICATIONS`), 포그라운드 서비스(미디어 재생), 정확한 알람, 부팅 후 재등록, 진동, 화면 깨우기. **인터넷 권한 없음.**
+- 권한: 알림(`POST_NOTIFICATIONS`), 포그라운드 서비스(미디어 재생), 부팅 후 재등록, 진동, 화면 깨우기. 정확한 알람 권한 없음(Play 정책). **인터넷 권한 없음.**
 
 ## 구성
 
@@ -43,7 +43,7 @@ ANDROID_JAR=$ANDROID_HOME/platforms/android-36/android.jar \
 BUNDLETOOL_JAR=/path/to/bundletool.jar \
 KEYSTORE=/path/to/release.keystore KS_PASS=... KEY_ALIAS=key0 \
   ./build-dalsum-aab.sh
-# 결과: build/dalsum-1.2.0.aab
+# 결과: build/dalsum-1.3.0.aab
 ```
 
 필요 도구: JDK 17+, Android SDK (platform `android-36`, build-tools `36.0.0` — aapt2, d8, zipalign, apksigner), bundletool, Node 20+.
@@ -51,7 +51,7 @@ KEYSTORE=/path/to/release.keystore KS_PASS=... KEY_ALIAS=key0 \
 ## 서명
 
 서명 키스토어는 이 리포에 없습니다. 출시용 키는 본인이 준비해 `KEYSTORE` 환경 변수로 지정할 것.
-달숨 1.2.0의 Play 제출용 AAB는 `CN=Dalsum Personal Build` 키로 서명됐습니다. 키를 바꾸면 기존 설치본 업데이트가 안 되니 같은 키를 계속 쓸 것.
+달숨 Play 제출용 AAB는 `CN=Dalsum Personal Build` 키로 서명됐습니다. 키를 바꾸면 기존 설치본 업데이트가 안 되니 같은 키를 계속 쓸 것.
 키스토어와 비밀번호는 절대 커밋하지 말 것.
 
 ## Play 스토어
