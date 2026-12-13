@@ -182,6 +182,10 @@ public class MainActivity extends Activity {
                 // 전화번호는 걸지 않고 전화 앱의 번호판만 띄운다
                 try { startActivity(new Intent(Intent.ACTION_DIAL, u)); } catch (Exception e) { Log.w(TAG, "dial", e); }
             }
+            // 결제 페이지 같은 바깥 https 주소는 앱 안에서 열지 않고 기기의 브라우저에 넘긴다(사람이 누른 경우에만)
+            else if ("https".equals(u.getScheme()) && r.hasGesture()) {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { Log.w(TAG, "open", e); }
+            }
             return true;
         }
 
@@ -363,7 +367,7 @@ public class MainActivity extends Activity {
         try {
             return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
         } catch (Exception e) {
-            return "1.2.0";
+            return "1.3.0";
         }
     }
 
