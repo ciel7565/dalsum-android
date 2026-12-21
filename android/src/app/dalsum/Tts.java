@@ -56,11 +56,8 @@ class Tts implements TextToSpeech.OnInitListener {
                 fail("no-engine");
                 return;
             }
-            int r = engine.setLanguage(Locale.KOREA);
-            if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
-                fail("no-korean");
-                return;
-            }
+            // 기본 언어(한국어)가 없어도 엔진 자체는 쓸 수 있다. 실제 언어는 재생할 때 고른 언어로 맞춘다.
+            engine.setLanguage(Locale.KOREA);
             engine.setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
@@ -97,14 +94,20 @@ class Tts implements TextToSpeech.OnInitListener {
         return state == 1;
     }
 
-    private List<Voice> koreanVoices() {
+    private static Locale localeOf(String tag) {
+        if (tag == null || tag.isEmpty()) return Locale.KOREA;
+        Locale l = Locale.forLanguageTag(tag.replace('_', '-'));
+        return (l == null || l.getLanguage().isEmpty()) ? Locale.KOREA : l;
+    }
+
+    private List<Voice> voicesFor(Locale want) {
         List<Voice> out = new ArrayList<Voice>();
         try {
             Set<Voice> all = engine.getVoices();
             if (all == null) return out;
             List<Voice> net = new ArrayList<Voice>();
             for (Voice v : all) {
-                if (v == null || v.getLocale() == null || !"ko".equals(v.getLocale().getLanguage())) continue;
+                if (v == null || v.getLocale() == null || !want.getLanguage().equals(v.getLocale().getLanguage())) continue;
                 Set<String> f = v.getFeatures();
                 if (f != null && f.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
                 if (v.isNetworkConnectionRequired()) net.add(v); else out.add(v);
@@ -119,30 +122,36 @@ class Tts implements TextToSpeech.OnInitListener {
         return out;
     }
 
-    synchronized JSONArray voices() throws Exception {
+    synchronized JSONArray voices(String langTag) throws Exception {
         JSONArray arr = new JSONArray();
         if (!awaitReady(1200)) return arr;
+        Locale want = localeOf(langTag);
         int n = 1;
-        for (Voice v : koreanVoices()) {
-            String label = "한국어 음성 " + n++ + (v.getQuality() >= Voice.QUALITY_HIGH ? " · 고음질" : "");
-            arr.put(new JSONObject().put("id", v.getName()).put("name", label).put("lang", "ko-KR"));
+        for (Voice v : voicesFor(want)) {
+            String label = want.getDisplayLanguage(want) + " " + n++ + (v.getQuality() >= Voice.QUALITY_HIGH ? " · 고음질" : "");
+            arr.put(new JSONObject().put("id", v.getName()).put("name", label).put("lang", v.getLocale().toLanguageTag()));
         }
         return arr;
     }
 
-    private void applyVoice(String name) {
+    /** 고른 언어의 음성을 적용한다. 그 언어 음성이 기기에 없으면 false (조용히 다른 언어로 읽지 않는다). */
+    private boolean applyVoice(String name, Locale want) {
         try {
             if (name != null && !name.isEmpty()) {
-                for (Voice v : koreanVoices()) {
+                for (Voice v : voicesFor(want)) {
                     if (name.equals(v.getName())) {
-                        engine.setVoice(v);
-                        return;
+                        return engine.setVoice(v) == TextToSpeech.SUCCESS;
                     }
                 }
             }
-            engine.setLanguage(Locale.KOREA);
+            int r = engine.setLanguage(want);
+            if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) return false;
+            // setLanguage가 성공해도 실제 음성이 다른 언어일 수 있어 확인한다.
+            Voice cur = engine.getVoice();
+            return cur == null || cur.getLocale() == null || want.getLanguage().equals(cur.getLocale().getLanguage());
         } catch (Exception e) {
             Log.w(MainActivity.TAG, "tts voice", e);
+            return false;
         }
     }
 
@@ -157,7 +166,10 @@ class Tts implements TextToSpeech.OnInitListener {
         engine.stop();
         engine.setSpeechRate((float) clamp(args.optDouble("rate", 1.0), 0.4, 2.0));
         engine.setPitch((float) clamp(args.optDouble("pitch", 1.0), 0.5, 2.0));
-        applyVoice(args.optString("voice", ""));
+        Locale want = localeOf(args.optString("lang", "ko-KR"));
+        if (!applyVoice(args.optString("voice", ""), want)) {
+            return new JSONObject().put("ok", false).put("reason", "no-voice").put("lang", want.toLanguageTag());
+        }
         Bundle p = new Bundle();
         p.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, (float) clamp(args.optDouble("volume", 1.0), 0.0, 1.0));
         for (int i = start; i < items.length(); i++) {

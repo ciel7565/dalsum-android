@@ -71,7 +71,7 @@ class Bridge {
                 return ok();
 
             case "tts.voices":
-                return new JSONObject().put("voices", tts.voices());
+                return new JSONObject().put("voices", tts.voices(args.optString("lang", "ko-KR")));
             case "tts.play":
                 return tts.play(args);
             case "tts.stop":

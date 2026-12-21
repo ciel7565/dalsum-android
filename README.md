@@ -1,12 +1,18 @@
 # 달숨 Android — dalsum-android
 
 달숨(Dalsum) 안드로이드 앱 소스. 오프라인 명상 앱 — 로그인·광고·인터넷 연결이 없습니다.
+
+## 1.4.0 다국어 음성
+
+- 언어(한국어·English·日本語·简体中文·Español·Français·Deutsch·Português·Русский)를 고르면 명상 대본 문장과 안내 음성이 그 언어로 나옵니다. 음성은 기기 TTS의 해당 언어 음성을 씁니다.
+- 고른 언어 음성이 기기에 없으면 다른 언어로 읽지 않고 자막으로 진행하며, 화면에 음성 내려받기 안내가 뜹니다.
+- 대본 번역 꾸러미는 `web/i18n/script-<언어>.js` (원고 `tools/i18n-scripts/`, 생성 `node tools/i18n-scripts-build.mjs`).
 iOS 코드는 [dalsum-ios](https://github.com/ciel7565/dalsum-ios) 리포에 있습니다.
 
 ## 버전
 
 - 패키지: `app.dalsum`
-- 버전: **1.3.0** (versionCode **5**)
+- 버전: **1.4.0** (versionCode **6**)
 - minSdk **26** (Android 8.0) · targetSdk **36**
 - 권한: 알림(`POST_NOTIFICATIONS`), 포그라운드 서비스(미디어 재생), 부팅 후 재등록, 진동, 화면 깨우기. 정확한 알람 권한 없음(Play 정책). **인터넷 권한 없음.**
 
@@ -43,7 +49,7 @@ ANDROID_JAR=$ANDROID_HOME/platforms/android-36/android.jar \
 BUNDLETOOL_JAR=/path/to/bundletool.jar \
 KEYSTORE=/path/to/release.keystore KS_PASS=... KEY_ALIAS=key0 \
   ./build-dalsum-aab.sh
-# 결과: build/dalsum-1.3.0.aab
+# 결과: build/dalsum-1.4.0.aab
 ```
 
 필요 도구: JDK 17+, Android SDK (platform `android-36`, build-tools `36.0.0` — aapt2, d8, zipalign, apksigner), bundletool, Node 20+.
