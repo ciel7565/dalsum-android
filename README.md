@@ -12,7 +12,7 @@ iOS 코드는 [dalsum-ios](https://github.com/ciel7565/dalsum-ios) 리포에 있
 ## 버전
 
 - 패키지: `app.dalsum`
-- 버전: **1.4.0** (versionCode **6**)
+- 버전: **1.8.1** (versionCode **11**)
 - minSdk **26** (Android 8.0) · targetSdk **36**
 - 권한: 알림(`POST_NOTIFICATIONS`), 포그라운드 서비스(미디어 재생), 부팅 후 재등록, 진동, 화면 깨우기. 정확한 알람 권한 없음(Play 정책). **인터넷 권한 없음.**
 
