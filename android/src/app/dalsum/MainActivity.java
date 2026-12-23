@@ -24,6 +24,8 @@ import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -58,12 +60,22 @@ public class MainActivity extends Activity {
     Bridge bridge;
     final Handler ui = new Handler(Looper.getMainLooper());
     private ValueCallback<Uri[]> fileCb;
+    private OnBackInvokedCallback backCallback;
     private String exportText;
     private int notifCb;
 
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        // targetSdk 36에서는 예측 뒤로 가기가 기본이라 onBackPressed가 불리지 않을 수 있다.
+        // 기기 뒤로 가기(버튼·제스처)를 콜백으로 직접 받아 화면 안 뒤로 가기로 넘긴다.
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            backCallback = new OnBackInvokedCallback() {
+                @Override public void onBackInvoked() { handleBack(0); }
+            };
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCallback);
+        }
         current = this;
         Reminders.ensureChannels(this);
         Reminders.schedule(this);
@@ -451,12 +463,24 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    public void onBackPressed() {
+    public void onBackPressed() { handleBack(0); }
+
+    // 기기 뒤로 가기: 먼저 화면(웹) 쪽에 닫을 것/뒤로 갈 화면이 있는지 묻는다.
+    // 확인 창·시트·재생 화면·쌓인 페이지·이전 탭이 있으면 그쪽에서 하나씩 뒤로 가고,
+    // 더 뒤로 갈 곳이 없을 때(false)만 앱을 끝내지 않고 백그라운드로 보낸다.
+    // 재생 서비스는 건드리지 않으므로 틀어 둔 소리는 백그라운드에서도 이어진다.
+    private void handleBack(final int attempt) {
         if (web == null) { moveTaskToBack(true); return; }
-        web.evaluateJavascript("(function(){try{return !!(window.__dalsum&&window.__dalsum.back())}catch(e){return false}})()", new ValueCallback<String>() {
+        web.evaluateJavascript("(function(){try{return window.__dalsum?window.__dalsum.back():null}catch(e){return false}})()", new ValueCallback<String>() {
             @Override public void onReceiveValue(String v) {
-                // 화면 안에서 닫을 것이 없으면 앱을 끝내지 않고 뒤로 보낸다: 틀어 둔 소리가 이어진다
-                if (!"true".equals(v)) moveTaskToBack(true);
+                if ("true".equals(v)) return; // 화면 안에서 뒤로 갔다
+                if ("false".equals(v)) { moveTaskToBack(true); return; } // 첫 화면: 백그라운드로
+                // null: 화면이 아직 준비되지 않음. 잠깐 기다렸다 다시 묻고, 그래도 안 되면 백그라운드로
+                if (attempt < 5 && web != null) {
+                    web.postDelayed(new Runnable() { @Override public void run() { handleBack(attempt + 1); } }, 200);
+                } else {
+                    moveTaskToBack(true);
+                }
             }
         });
     }
@@ -476,6 +500,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (backCallback != null && android.os.Build.VERSION.SDK_INT >= 33) {
+            try { getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback); } catch (Exception ignored) {}
+            backCallback = null;
+        }
         if (current == this) current = null;
         PlaybackService.stop(this);
         if (bridge != null) bridge.shutdown();

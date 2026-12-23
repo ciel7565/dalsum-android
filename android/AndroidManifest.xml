@@ -2,8 +2,8 @@
 <!-- 달숨 Android 껍데기. 인터넷 권한이 없다: 화면·소리·기록이 모두 기기 안에서만 돈다. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="app.dalsum"
-    android:versionCode="11"
-    android:versionName="1.8.1">
+    android:versionCode="12"
+    android:versionName="1.8.2">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
 
@@ -32,6 +32,7 @@
         android:label="@string/app_name"
         android:supportsRtl="false"
         android:theme="@style/AppTheme"
+        android:enableOnBackInvokedCallback="true"
         android:usesCleartextTraffic="false">
 
         <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
